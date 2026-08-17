@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="头像占位图">
+  <rect width="480" height="480" fill="#f2ecdf"/>
+  <rect x="16" y="16" width="448" height="448" fill="none" stroke="#e6dfd1" stroke-width="2"/>
+  <text x="240" y="264" font-family="Georgia, 'Songti SC', serif" font-size="140" fill="#1c1a17" text-anchor="middle">名</text>
+  <text x="240" y="330" font-family="Inter, -apple-system, sans-serif" font-size="26" letter-spacing="8" fill="#9b2c2c" text-anchor="middle">YOUR&nbsp;NAME</text>
+  <text x="240" y="392" font-family="Inter, -apple-system, sans-serif" font-size="15" letter-spacing="2" fill="#8a8276" text-anchor="middle">替换为你的头像 · 例如 avatar.jpg</text>
+</svg>

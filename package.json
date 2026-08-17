@@ -1,0 +1,12 @@
+{
+  "name": "resume-page",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "marked": "^15.0.0"
+  }
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>你的名字 — 个人主页</title>
+  <meta name="description" content="你的名字的个人主页：关于我、技能与博客。">
+  <!-- TODO: 替换为你的姓名、简介与社交链接（全文搜索「TODO」即可定位所有占位） -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- 顶部窄栏 -->
+  <header class="sitebar">
+    <div class="wrap sitebar__inner">
+      <a class="wordmark" href="index.html">你的名字<em>·</em></a>
+      <nav aria-label="主导航">
+        <a href="#about">关于</a>
+        <a href="#skills">技能</a>
+        <a href="#writing">文章</a>
+        <a href="blog/index.html">博客</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 刊头 -->
+  <section class="masthead">
+    <div class="wrap">
+      <p class="masthead__eyebrow reveal">个人主页 · EST. 2026</p>
+      <h1 class="masthead__name reveal">你的名字</h1>
+      <p class="masthead__tagline reveal">一句话介绍你自己 —— 你是谁、在做什么、相信什么。</p>
+      <div class="masthead__meta reveal">
+        <span>📍 城市，中国</span>
+        <span>✉️ hello@example.com</span>
+        <span>GitHub · username</span>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- 01 · 关于我 -->
+    <section class="section" id="about">
+      <div class="wrap">
+        <div class="section__head reveal">
+          <span class="section__no">01</span>
+          <span class="section__label">关于我 · About</span>
+        </div>
+        <div class="about">
+          <figure class="about__figure reveal">
+            <img src="assets/img/avatar.svg" alt="你的名字的头像占位图" width="480" height="480">
+          </figure>
+          <div class="about__body reveal">
+            <h3>你好，我是<span style="color:var(--accent)">你的名字</span>。</h3>
+            <p>这里写一段自我介绍。用第一人称、口语化、有温度地讲清楚你是谁：你的职业、你热爱的方向、你正在解决的问题。这一段会做首字下沉，杂志感从这里开始。</p>
+            <p>第二段可以补充经历或价值观，比如「过去 X 年在做 Y，现在专注于 Z」。保持简洁，两到三段即可——个人名片贵在精，不在多。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · 技能 -->
+    <section class="section" id="skills">
+      <div class="wrap">
+        <div class="section__head reveal">
+          <span class="section__no">02</span>
+          <span class="section__label">技能 · Skills</span>
+        </div>
+        <div class="chips reveal">
+          <span class="chip chip--strong">HTML / CSS</span>
+          <span class="chip">JavaScript</span>
+          <span class="chip">TypeScript</span>
+          <span class="chip">React</span>
+          <span class="chip">Node.js</span>
+          <span class="chip">Git</span>
+          <span class="chip">Python</span>
+          <span class="chip">SQL</span>
+          <span class="chip">UI 设计</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · 近期文章 -->
+    <section class="section" id="writing">
+      <div class="wrap">
+        <div class="section__head reveal">
+          <span class="section__no">03</span>
+          <span class="section__label">近期文章 · Writing</span>
+        </div>
+        <div class="posts reveal">
+          <!-- RECENT_POSTS -->
+        </div>
+        <a class="writing__all" href="blog/index.html">查看全部文章</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="wrap">
+      <nav class="footer__links" aria-label="社交链接">
+        <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:hello@example.com">Email</a>
+        <a href="blog/index.html">博客</a>
+      </nav>
+      <p class="footer__note">© 2026 <em>你的名字</em> · 用 HTML &amp; CSS 手工打造</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
