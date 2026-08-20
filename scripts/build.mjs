@@ -203,7 +203,7 @@ function main() {
     "<!-- TAGLINE -->": escapeHtml(c.tagline),
     "<!-- EYEBROW -->": escapeHtml(c.eyebrow),
     "<!-- META -->": buildMeta(c),
-    "<!-- AVATAR -->": `<img src="${escapeHtml(c.avatar)}" alt="${escapeHtml(c.name)}的头像" width="480" height="480">`,
+    "<!-- AVATAR -->": `<img src="${encodeURI(c.avatar)}" alt="${escapeHtml(c.name)}的头像" width="480" height="480">`,
     "<!-- ABOUT -->": c.about.map((p) => `<p>${escapeHtml(p)}</p>`).join(""),
     "<!-- SKILLS -->": c.skills
       .map((s, i) => `<span class="chip${i === 0 ? " chip--strong" : ""}">${escapeHtml(s)}</span>`)
