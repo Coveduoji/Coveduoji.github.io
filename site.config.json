@@ -26,5 +26,19 @@
     { "label": "Email", "url": "mailto:miston.wei@qq.com" },
     { "label": "博客", "url": "blog/index.html" }
   ],
+  "projects": [
+    {
+      "name": "神经免疫 · NeuroImmune",
+      "description": "把「神经系统 + 免疫系统」的隐喻映射到 SOC 告警降噪与研判的安全工作台。",
+      "url": "https://github.com/Coveduoji/neuroimmune",
+      "tags": ["Python", "安全运营", "告警降噪"]
+    },
+    {
+      "name": "Zen Tab",
+      "description": "简洁、可自定义的浏览器新标签页仪表盘，纯原生 JS/CSS，以 Chrome 扩展（Manifest V3）运行。",
+      "url": "https://github.com/Coveduoji/zen-tab",
+      "tags": ["JavaScript", "Chrome 扩展"]
+    }
+  ],
   "accent": "#9b2c2c"
 }

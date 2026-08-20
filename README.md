@@ -53,6 +53,7 @@ cd _site && python3 -m http.server 8000
 | `about` | 关于段落（数组，每个元素一段，首段自动首字下沉） |
 | `skills` | 技能标签（数组，第一个自动高亮） |
 | `social` | 页脚额外链接（`url` 以 `http` 开头会自动新窗口打开） |
+| `projects` | 项目卡片（数组：`name`/`url`/`description`/`tags`），展示 GitHub 项目 |
 | `accent` | 强调色（十六进制，如墨绿 `#2f5d50`） |
 | `footer` | （可选）自定义页脚 HTML，不填则默认「© 年份 姓名 · 用 HTML & CSS 手工打造」 |
 

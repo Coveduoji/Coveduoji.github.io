@@ -43,6 +43,7 @@ function loadConfig() {
     about: raw.about ?? [],
     skills: raw.skills ?? [],
     social: raw.social ?? [],
+    projects: raw.projects ?? [],
     footer: raw.footer ?? null,
     accent: raw.accent ?? "#9b2c2c",
   };
@@ -87,6 +88,26 @@ function buildMeta(c) {
   if (c.email) items.push(`<span>✉️ ${escapeHtml(c.email)}</span>`);
   if (c.github) items.push(`<span>GitHub · ${escapeHtml(c.github)}</span>`);
   return items.join("");
+}
+
+// 项目卡片（site.config.json 的 projects 数组）
+function buildProjects(c) {
+  return (c.projects || [])
+    .map((p) => {
+      const external = /^https?:\/\//i.test(p.url || "");
+      const tags = (p.tags || [])
+        .map((t) => `<span class="project__tag">${escapeHtml(t)}</span>`)
+        .join("");
+      return (
+        `<a class="project" href="${escapeHtml(p.url)}"${external ? ' target="_blank" rel="noopener"' : ""}>` +
+        `<div class="project__name">${escapeHtml(p.name)}</div>` +
+        (p.description ? `<p class="project__desc">${escapeHtml(p.description)}</p>` : "") +
+        (tags ? `<div class="project__tags">${tags}</div>` : "") +
+        `<span class="project__link">GitHub ↗</span>` +
+        `</a>`
+      );
+    })
+    .join("");
 }
 
 // 各页面共用的替换表
@@ -208,6 +229,7 @@ function main() {
     "<!-- SKILLS -->": c.skills
       .map((s, i) => `<span class="chip${i === 0 ? " chip--strong" : ""}">${escapeHtml(s)}</span>`)
       .join(""),
+    "<!-- PROJECTS -->": buildProjects(c),
     "<!-- RECENT_POSTS -->": recent,
   });
   fs.writeFileSync(path.join(OUT_DIR, "index.html"), home);
