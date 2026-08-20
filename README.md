@@ -2,14 +2,9 @@
 
 优雅杂志风的个人主页 + 博客，一键部署到 GitHub Pages。
 
-写博客**只需一个 `.md` 文件**，标题、分类、日期、摘要全部自动推导；推送后由 GitHub Action 构建成纯静态 HTML。
-
-## 特性
-
-- **杂志风设计**：衬线刊头、米白纸感底色、发丝分隔线、酒红强调色，响应式
-- **零元数据写博客**：一个 `.md` 就是一个分类目录下的一个文件，无需 front-matter、无需索引、无需手写 HTML
-- **纯静态产物**：运行时零 JS / 零外部依赖，快、稳、对搜索引擎友好
-- **GitHub Pages 原生**：push 即构建部署，无需本地构建环境
+- **主页内容**：全部在 `site.config.json` 里改，无需碰 HTML / CSS
+- **写博客**：一个 `.md` 文件即可，标题 / 分类 / 日期 / 摘要自动推导
+- **部署**：push 后由 GitHub Action 构建成纯静态 HTML，运行时零依赖
 
 ## 快速开始
 
@@ -23,7 +18,47 @@ cd _site && python3 -m http.server 8000
 
 > 首次 `git init` 让构建脚本能读 git 历史取日期；尚未 commit 时日期回退为文件修改时间。
 
-## 写博客
+## 定制主页（site.config.json）
+
+拿到仓库后，**只需改 `site.config.json` 这一个文件**，就能把它变成你自己的主页：
+
+```json
+{
+  "name": "你的名字",
+  "title": "你的名字 — 个人主页",
+  "tagline": "一句话介绍你自己 —— 你是谁、在做什么、相信什么。",
+  "eyebrow": "个人主页 · EST. 2026",
+  "location": "城市，中国",
+  "email": "hello@example.com",
+  "github": "username",
+  "avatar": "assets/img/avatar.svg",
+  "about": ["第一段自我介绍……", "第二段……"],
+  "skills": ["HTML / CSS", "JavaScript", "React", "Node.js", "Git"],
+  "social": [
+    { "label": "Email", "url": "mailto:hello@example.com" },
+    { "label": "博客", "url": "blog/index.html" }
+  ],
+  "accent": "#9b2c2c"
+}
+```
+
+| 字段 | 说明 |
+|------|------|
+| `name` | 姓名，出现在刊头、关于、页脚、文章页标题 |
+| `title` | 浏览器标签标题（不填则自动用「姓名 — 个人主页」） |
+| `tagline` | 刊头一句话定位 |
+| `eyebrow` | 刊头上方的小字 |
+| `location` / `email` / `github` | 刊头 meta 三要素（`github` 填用户名，自动生成 GitHub 页脚链接） |
+| `avatar` | 头像图片路径（放 `assets/img/` 下） |
+| `about` | 关于段落（数组，每个元素一段，首段自动首字下沉） |
+| `skills` | 技能标签（数组，第一个自动高亮） |
+| `social` | 页脚额外链接（`url` 以 `http` 开头会自动新窗口打开） |
+| `accent` | 强调色（十六进制，如墨绿 `#2f5d50`） |
+| `footer` | （可选）自定义页脚 HTML，不填则默认「© 年份 姓名 · 用 HTML & CSS 手工打造」 |
+
+改完 `git push` 即生效。
+
+## 写博客（只写一个文件）
 
 在 `posts/<分类>/<标题>.md` 新建文件即可，例如 `posts/技术/我的第一篇文章.md`：
 
@@ -32,8 +67,6 @@ cd _site && python3 -m http.server 8000
 
 这里是正文第二段。可以写标题、列表、引用、代码块，正常 Markdown 语法都支持。
 ```
-
-构建时自动推导：
 
 | 字段 | 来源 |
 |------|------|
@@ -47,13 +80,14 @@ cd _site && python3 -m http.server 8000
 ## 目录结构
 
 ```
+├── site.config.json         # 主页配置文件（改这里）
 ├── posts/                    # 博客源文件（目录 = 分类）
 │   ├── 技术/…
 │   └── 随笔/…
 ├── templates/                # 页面模板（构建时填充占位标记）
-│   ├── home.html             # 首页
-│   ├── list.html             # 博客列表页
-│   └── post.html             # 文章页
+│   ├── home.html
+│   ├── list.html
+│   └── post.html
 ├── assets/                   # css / js / img（构建时原样拷贝）
 ├── scripts/build.mjs         # 构建脚本
 ├── .github/workflows/deploy.yml
@@ -82,13 +116,3 @@ cd _site && python3 -m http.server 8000
 3. 仓库 **Settings → Pages → Build and deployment → Source: `GitHub Actions`**。
 
 之后每次 push 到 `main` 自动构建部署。注意 `package-lock.json` 需一并提交（CI 用 `npm ci` 安装依赖）。
-
-## 自定义
-
-| 想改什么 | 改哪里 |
-|----------|--------|
-| 姓名、简介、邮箱、社交链接 | `templates/home.html`（搜索 `TODO` 或「你的名字」） |
-| 强调色（默认酒红 `#9b2c2c`） | `assets/css/style.css` 的 `--accent` |
-| 头像 | 替换 `assets/img/avatar.svg` 并同步 `templates/home.html` 的 `<img src>` |
-| 站点名（文章页标题后缀） | `scripts/build.mjs` 的 `SITE_NAME` |
-| 字体 | 各模板 `<head>` 里的 Google Fonts 链接（如需完全离线可换系统字体） |

@@ -1,14 +1,12 @@
 /* ==========================================================================
-   build.mjs — 把 posts 目录下的 .md 构建成静态 HTML（输出到 _site/）
+   build.mjs — 读取 site.config.json + posts 下的 .md，构建静态站点到 _site/
 
-   约定：posts/<分类>/<标题>.md
-   - 标题 = 文件名（去掉 .md）；若正文首行是 `# 标题` 则用它覆盖文件名
-   - 分类 = 所在目录名（目录名即分类名）
-   - 日期 = 该文件最后一次提交时间（git log，回退文件 mtime）
-   - 摘要 = 正文第一个普通段落（截前 80 字）
-   正文无需 front-matter、无需任何元数据。
+   - 主页内容（姓名/简介/技能/链接/强调色等）在 site.config.json 里改
+   - 博客只需在 posts/<分类>/<标题>.md 写正文，其余自动推导
+     · 标题 = 文件名（或首行 # 标题）   · 分类 = 目录名
+     · 日期 = 最后一次提交时间（回退 mtime） · 摘要 = 首段
 
-   用法：`npm run build`（在仓库根目录执行）
+   用法：npm run build（仓库根目录执行）
    ========================================================================== */
 import fs from "node:fs";
 import path from "node:path";
@@ -20,8 +18,8 @@ const POSTS_DIR = path.join(ROOT, "posts");
 const TEMPLATES_DIR = path.join(ROOT, "templates");
 const ASSETS_DIR = path.join(ROOT, "assets");
 const OUT_DIR = path.join(ROOT, "_site");
+const CONFIG_PATH = path.join(ROOT, "site.config.json");
 const SUMMARY_LEN = 80;
-const SITE_NAME = "你的名字"; // TODO: 与全站保持一致（用于文章页 <title>）
 
 const escapeHtml = (s) =>
   String(s ?? "")
@@ -30,7 +28,84 @@ const escapeHtml = (s) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-// 递归收集 posts 下所有 .md 文件
+// ---------- 配置 ----------
+function loadConfig() {
+  const raw = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
+  return {
+    name: raw.name ?? "你的名字",
+    title: raw.title ?? `${raw.name ?? "你的名字"} — 个人主页`,
+    tagline: raw.tagline ?? "",
+    eyebrow: raw.eyebrow ?? "",
+    location: raw.location ?? "",
+    email: raw.email ?? "",
+    github: raw.github ?? "",
+    avatar: raw.avatar ?? "assets/img/avatar.svg",
+    about: raw.about ?? [],
+    skills: raw.skills ?? [],
+    social: raw.social ?? [],
+    footer: raw.footer ?? null,
+    accent: raw.accent ?? "#9b2c2c",
+  };
+}
+
+// 强调色 → 内联 CSS 变量覆盖（并派生 --accent-soft）
+function accentCss(hex) {
+  const m = /^#?([0-9a-fA-F]{6})$/.exec((hex || "").trim());
+  if (!m) return "";
+  const r = parseInt(m[1].slice(0, 2), 16);
+  const g = parseInt(m[1].slice(2, 4), 16);
+  const b = parseInt(m[1].slice(4, 6), 16);
+  return `<style>:root{--accent:${hex};--accent-soft:rgba(${r},${g},${b},0.08);}</style>`;
+}
+
+function footerNote(c) {
+  if (c.footer) return c.footer;
+  return `© ${new Date().getFullYear()} <em>${escapeHtml(c.name)}</em> · 用 HTML &amp; CSS 手工打造`;
+}
+
+// 页脚社交链接：github 自动生成 + social 列表
+function buildSocial(c) {
+  const links = [];
+  if (c.github) {
+    links.push(
+      `<a href="https://github.com/${encodeURIComponent(c.github)}" target="_blank" rel="noopener">GitHub</a>`
+    );
+  }
+  for (const s of c.social) {
+    const external = /^https?:\/\//i.test(s.url || "");
+    links.push(
+      `<a href="${escapeHtml(s.url)}"${external ? ' target="_blank" rel="noopener"' : ""}>${escapeHtml(s.label)}</a>`
+    );
+  }
+  return links.join("");
+}
+
+// 刊头 meta（📍 城市 / ✉️ 邮箱 / GitHub · 用户名）
+function buildMeta(c) {
+  const items = [];
+  if (c.location) items.push(`<span>📍 ${escapeHtml(c.location)}</span>`);
+  if (c.email) items.push(`<span>✉️ ${escapeHtml(c.email)}</span>`);
+  if (c.github) items.push(`<span>GitHub · ${escapeHtml(c.github)}</span>`);
+  return items.join("");
+}
+
+// 各页面共用的替换表
+function chrome(c) {
+  return {
+    "<!-- NAME -->": escapeHtml(c.name),
+    "<!-- SOCIAL -->": buildSocial(c),
+    "<!-- FOOTER -->": footerNote(c),
+    "<!-- ACCENT -->": accentCss(c.accent),
+  };
+}
+
+function apply(tpl, map) {
+  let out = tpl;
+  for (const [k, v] of Object.entries(map)) out = out.split(k).join(v);
+  return out;
+}
+
+// ---------- 博客 ----------
 function walk(dir) {
   const out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -41,7 +116,6 @@ function walk(dir) {
   return out;
 }
 
-// 最后一次提交时间（回退文件修改时间）
 function fileDate(file, gitRel) {
   const r = spawnSync("git", ["log", "-1", "--format=%aI", "--", gitRel], {
     cwd: ROOT,
@@ -51,7 +125,6 @@ function fileDate(file, gitRel) {
   return fs.statSync(file).mtime.toISOString().slice(0, 10);
 }
 
-// 第一个普通段落作为摘要
 function extractSummary(md) {
   let fence = false;
   const para = [];
@@ -91,7 +164,6 @@ function derivePost(file) {
   };
 }
 
-// 文章条目（首页近期文章 / 列表页共用），hrefPrefix 区分相对路径前缀
 function postEntry(p, hrefPrefix) {
   const href = encodeURI(hrefPrefix + p.slug + ".html");
   const meta = [p.date, p.category].filter(Boolean).join(" · ");
@@ -108,28 +180,39 @@ const byDateDesc = (list) =>
   list.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
 function main() {
+  const c = loadConfig();
   const posts = walk(POSTS_DIR).map(derivePost);
   const tpl = {
     home: fs.readFileSync(path.join(TEMPLATES_DIR, "home.html"), "utf8"),
     list: fs.readFileSync(path.join(TEMPLATES_DIR, "list.html"), "utf8"),
     post: fs.readFileSync(path.join(TEMPLATES_DIR, "post.html"), "utf8"),
   };
+  const base = chrome(c);
 
-  // 清空并重建 _site
   fs.rmSync(OUT_DIR, { recursive: true, force: true });
   fs.mkdirSync(OUT_DIR, { recursive: true });
 
-  // 首页：近期文章（最新 3 篇）
+  // 首页
   const recent = byDateDesc(posts)
     .slice(0, 3)
     .map((p) => postEntry(p, "blog/"))
     .join("\n");
-  fs.writeFileSync(
-    path.join(OUT_DIR, "index.html"),
-    tpl.home.replace("<!-- RECENT_POSTS -->", recent)
-  );
+  const home = apply(tpl.home, {
+    ...base,
+    "<!-- SITE_TITLE -->": escapeHtml(c.title),
+    "<!-- TAGLINE -->": escapeHtml(c.tagline),
+    "<!-- EYEBROW -->": escapeHtml(c.eyebrow),
+    "<!-- META -->": buildMeta(c),
+    "<!-- AVATAR -->": `<img src="${escapeHtml(c.avatar)}" alt="${escapeHtml(c.name)}的头像" width="480" height="480">`,
+    "<!-- ABOUT -->": c.about.map((p) => `<p>${escapeHtml(p)}</p>`).join(""),
+    "<!-- SKILLS -->": c.skills
+      .map((s, i) => `<span class="chip${i === 0 ? " chip--strong" : ""}">${escapeHtml(s)}</span>`)
+      .join(""),
+    "<!-- RECENT_POSTS -->": recent,
+  });
+  fs.writeFileSync(path.join(OUT_DIR, "index.html"), home);
 
-  // 列表页：按分类分组，分类按最新文章日期倒序
+  // 列表页（按分类分组）
   const byCat = new Map();
   for (const p of posts) {
     if (!byCat.has(p.category)) byCat.set(p.category, []);
@@ -138,30 +221,32 @@ function main() {
   const latestDate = (cat) => (byDateDesc(byCat.get(cat))[0] || {}).date || "";
   const cats = [...byCat.keys()].sort((a, b) => latestDate(b).localeCompare(latestDate(a)));
   let listHtml = "";
-  for (const c of cats) {
-    listHtml += `<div class="post-group"><h2 class="post-group__title">${escapeHtml(c)}</h2>`;
-    for (const p of byDateDesc(byCat.get(c))) listHtml += postEntry(p, "");
+  for (const cat of cats) {
+    listHtml += `<div class="post-group"><h2 class="post-group__title">${escapeHtml(cat)}</h2>`;
+    for (const p of byDateDesc(byCat.get(cat))) listHtml += postEntry(p, "");
     listHtml += "</div>";
   }
   fs.mkdirSync(path.join(OUT_DIR, "blog"), { recursive: true });
   fs.writeFileSync(
     path.join(OUT_DIR, "blog", "index.html"),
-    tpl.list.replace("<!-- POST_LIST -->", listHtml)
+    apply(tpl.list, { ...base, "<!-- POST_LIST -->": listHtml })
   );
 
   // 文章页
   for (const p of posts) {
-    let html = tpl.post;
-    html = html.replace("<!-- PAGE_TITLE -->", `${escapeHtml(p.title)} — ${SITE_NAME}`);
-    html = html.replace("<!-- TITLE -->", escapeHtml(p.title));
-    html = html.replace("<!-- DATE -->", escapeHtml(p.date));
-    html = html.replace("<!-- BODY -->", p.html);
+    const html = apply(tpl.post, {
+      ...base,
+      "<!-- PAGE_TITLE -->": `${escapeHtml(p.title)} — ${escapeHtml(c.name)}`,
+      "<!-- TITLE -->": escapeHtml(p.title),
+      "<!-- DATE -->": escapeHtml(p.date),
+      "<!-- BODY -->": p.html,
+    });
     const outPath = path.join(OUT_DIR, "blog", p.slug + ".html");
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, html);
   }
 
-  // 拷贝静态资源与 .nojekyll
+  // 静态资源与 .nojekyll
   fs.cpSync(ASSETS_DIR, path.join(OUT_DIR, "assets"), { recursive: true });
   const nojekyll = path.join(ROOT, ".nojekyll");
   if (fs.existsSync(nojekyll)) fs.copyFileSync(nojekyll, path.join(OUT_DIR, ".nojekyll"));
